@@ -18,6 +18,9 @@
     <!-- iOS's haptics (HapticLink). -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- The clipboard bridge (ClipboardLink) needs no permission: it reads the clipboard
+         only in the foreground, only when the user asks. Android 13's READ_CLIPBOARD_IN_BACKGROUND
+         is signature|role, so a third-party app can never hold it. -->
 
     <application
         android:label="iDroid"

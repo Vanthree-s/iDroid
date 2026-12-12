@@ -51,14 +51,29 @@ final class GuestClipboard {
     }
 
     static void menu(Activity a) {
-        String[] items = hasHelper(a)
-                ? new String[]{a.getString(R.string.clip_send), a.getString(R.string.clip_get),
-                        a.getString(R.string.clip_install)}
-                : new String[]{a.getString(R.string.clip_send), a.getString(R.string.clip_get)};
+        // 桥接没有打开就没有这个菜单：开关是唯一的入口。
+        if (!ClipboardLink.enabled(a)) return;
+        ClipboardLink.Direction direction = ClipboardLink.Direction.of(a);
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        java.util.List<Integer> actions = new java.util.ArrayList<>();
+        if (direction != ClipboardLink.Direction.FROM_GUEST) {
+            labels.add(a.getString(R.string.clip_send));
+            actions.add(0);
+        }
+        if (direction != ClipboardLink.Direction.TO_GUEST) {
+            labels.add(a.getString(R.string.clip_get));
+            actions.add(1);
+        }
+        // 这个 app 自带 Clip 才谈得上装进 iOS。
+        if (hasHelper(a)) {
+            labels.add(a.getString(R.string.clip_install));
+            actions.add(2);
+        }
         new android.app.AlertDialog.Builder(a).setTitle(R.string.clip_title)
-                .setItems(items, (dialog, i) -> {
-                    if (i == 2) Installer.installClip(a);
-                    else copy(a, i == 0);
+                .setItems(labels.toArray(new String[0]), (dialog, i) -> {
+                    int action = actions.get(i);
+                    if (action == 2) Installer.installClip(a);
+                    else copy(a, action == 0);
                 }).show();
     }
 
@@ -82,6 +97,8 @@ final class GuestClipboard {
     }
 
     static void copy(Activity a, boolean toGuest) {
+        // 开关关着的时候一步也不走：授权是这道门，不只是界面上的一道。
+        if (!ClipboardLink.enabled(a)) return;
         if (busy) return;
         busy = true;
         if (toGuest) {

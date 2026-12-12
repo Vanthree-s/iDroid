@@ -153,14 +153,49 @@ public final class SettingsActivity extends Activity {
                     v -> { BatteryLink.setWatchOnCharger(this, !on); go(Page.MAIN); });
         }
         g = group(null);
-        if (Device.current(this) == Device.PHONE)
-            row(g, getString(R.string.clip_title), getString(R.string.clip_detail), v -> GuestClipboard.menu(this));
+        if (Device.current(this) == Device.PHONE) {
+            // 剪贴板桥接默认关着，打开要用户先答应。
+            boolean on = ClipboardLink.enabled(this);
+            String detail = on ? getString(R.string.clip_enabled) : getString(R.string.clip_disabled);
+            row(g, getString(R.string.clip_title), detail, v -> { ClipboardLink.toggle(this); go(Page.MAIN); });
+            if (on) {
+                row(g, getString(R.string.clip_transfer), getString(R.string.clip_transfer_detail),
+                        v -> GuestClipboard.menu(this));
+                row(g, getString(R.string.clip_direction), directionLabel(), v -> direction());
+            }
+        }
         row(g, getString(R.string.settings_feedback), getString(R.string.settings_feedback_detail), v -> feedback());
         logsDetail = row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail), v -> shareLogs());
         if (collecting) logsDetail.setText(R.string.logs_collecting);
         g = group(null);
         row(g, getString(R.string.settings_about), null, v -> go(Page.ABOUT));
         row(g, getString(R.string.settings_licenses), null, v -> go(Page.LICENSES));
+    }
+
+    /** 剪贴板文本当前走的哪个方向，写在设置里。 */
+    private String directionLabel() {
+        switch (ClipboardLink.Direction.of(this)) {
+            case TO_GUEST: return getString(R.string.clip_direction_to_guest);
+            case FROM_GUEST: return getString(R.string.clip_direction_from_guest);
+            default: return getString(R.string.clip_direction_both);
+        }
+    }
+
+    /** 让用户选方向：双向、只进 guest、只出 guest。 */
+    private void direction() {
+        final ClipboardLink.Direction[] choices = {ClipboardLink.Direction.BOTH,
+                ClipboardLink.Direction.TO_GUEST, ClipboardLink.Direction.FROM_GUEST};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.clip_direction)
+                .setItems(new String[]{getString(R.string.clip_direction_both),
+                                getString(R.string.clip_direction_to_guest),
+                                getString(R.string.clip_direction_from_guest)},
+                        (dialog, i) -> {
+                            ClipboardLink.setDirection(this, choices[i]);
+                            go(Page.MAIN);
+                        })
+                .setNegativeButton(R.string.clip_cancel, null)
+                .show();
     }
 
     /**

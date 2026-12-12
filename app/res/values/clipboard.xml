@@ -9,4 +9,16 @@
     <string name="clip_detail">Transfer plain text through iDroid Clip</string>
     <string name="clip_install">Install iDroid Clip in iOS</string>
     <string name="clip_pending">Installing in iOS. Wait for the Clip icon.</string>
+    <string name="clip_disabled">Off</string>
+    <string name="clip_enabled">On</string>
+    <string name="clip_transfer">Transfer text</string>
+    <string name="clip_transfer_detail">Send text to iOS, or copy iOS\'s text</string>
+    <string name="clip_direction">Direction</string>
+    <string name="clip_direction_both">Both ways</string>
+    <string name="clip_direction_to_guest">To iOS only</string>
+    <string name="clip_direction_from_guest">From iOS only</string>
+    <string name="clip_consent_title">Allow the clipboard?</string>
+    <string name="clip_consent_message">iDroid will read the text on Android\'s clipboard and send it to iOS, and can copy text from iOS back to Android. It reads only text, only when you ask for it, and never in the background. You can turn this off again at any time.</string>
+    <string name="clip_allow">Allow</string>
+    <string name="clip_cancel">Cancel</string>
 </resources>
